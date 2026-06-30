@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.tile.openstreetmap.org https://unpkg.com https://*.openstreetmap.org; img-src 'self' data: https://*.tile.openstreetmap.org https://upload.wikimedia.org https://unpkg.com; connect-src 'self' https://*.tile.openstreetmap.org;">
+    <title>Place & Journey 2.0</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <!-- Экран загрузки -->
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="splash-icon">🗺️</div>
+            <h1>Place & Journey</h1>
+            <p class="splash-subtitle">Построение оптимальных маршрутов</p>
+            <div class="splash-loader"></div>
+        </div>
+    </div>
+
+    <!-- Главный экран -->
+    <div id="main-app" style="display:none;">
+        <!-- Шапка -->
+        <header id="app-header">
+            <div class="header-left">
+                <button id="menu-btn" class="icon-btn" aria-label="Меню">☰</button>
+                <h1 class="app-title">Place & Journey</h1>
+            </div>
+            <div class="header-right">
+                <button id="reset-btn" class="icon-btn" aria-label="Сбросить">↺</button>
+            </div>
+        </header>
+
+        <!-- Боковое меню -->
+        <div id="side-menu" class="side-menu hidden">
+            <div class="menu-header">
+                <h2>Меню</h2>
+                <button id="close-menu" class="icon-btn">✕</button>
+            </div>
+            <div class="menu-body">
+                <div class="menu-item" data-step="1">
+                    <span class="menu-icon">🏙️</span>
+                    <span>Выбор города</span>
+                </div>
+                <div class="menu-item" data-step="2">
+                    <span class="menu-icon">🚉</span>
+                    <span>Место прибытия</span>
+                </div>
+                <div class="menu-item" data-step="3">
+                    <span class="menu-icon">🏨</span>
+                    <span>Выбор отеля</span>
+                </div>
+                <div class="menu-item" data-step="4">
+                    <span class="menu-icon">🚶</span>
+                    <span>Тип маршрута</span>
+                </div>
+                <div class="menu-item" data-step="5">
+                    <span class="menu-icon">📍</span>
+                    <span>Маршрут</span>
+                </div>
+                <hr>
+                <div class="menu-item" id="about-btn">
+                    <span class="menu-icon">ℹ️</span>
+                    <span>О приложении</span>
+                </div>
+            </div>
+        </div>
+        <div id="menu-overlay" class="overlay hidden"></div>
+
+        <!-- Контент -->
+        <main id="main-content">
+            <!-- Шаг 1: Выбор города -->
+            <section id="step-1" class="step active">
+                <div class="step-header">
+                    <h2>🏙️ Выберите город</h2>
+                    <p class="step-desc">Доступные города для путешествия</p>
+                </div>
+                <div class="city-grid" id="city-grid"></div>
+            </section>
+
+            <!-- Шаг 2: Место прибытия -->
+            <section id="step-2" class="step">
+                <div class="step-header">
+                    <h2>🚉 Место прибытия</h2>
+                    <p class="step-desc">Выберите аэропорт или вокзал</p>
+                </div>
+                <div class="arrival-tabs">
+                    <button class="tab-btn active" data-type="airport">✈️ Аэропорты</button>
+                    <button class="tab-btn" data-type="station">🚂 Вокзалы</button>
+                </div>
+                <div class="arrival-list" id="arrival-list"></div>
+                <button class="btn btn-secondary back-btn" data-step="1">← Назад</button>
+            </section>
+
+            <!-- Шаг 3: Выбор отеля -->
+            <section id="step-3" class="step">
+                <div class="step-header">
+                    <h2>🏨 Выберите отель</h2>
+                    <p class="step-desc">Отели в выбранном городе</p>
+                </div>
+                <div class="hotel-list" id="hotel-list"></div>
+                <button class="btn btn-secondary back-btn" data-step="2">← Назад</button>
+            </section>
+
+            <!-- Шаг 4: Тип маршрута -->
+            <section id="step-4" class="step">
+                <div class="step-header">
+                    <h2>🚶 Тип маршрута</h2>
+                    <p class="step-desc">Как вы планируете передвигаться?</p>
+                </div>
+                <div class="route-type-grid">
+                    <div class="route-type-card" data-type="walking">
+                        <div class="route-icon">🚶</div>
+                        <h3>Пешком</h3>
+                        <p>Идеально для центра города</p>
+                        <div class="route-stats">
+                            <span>⏱ ~5 км/ч</span>
+                        </div>
+                    </div>
+                    <div class="route-type-card" data-type="transit">
+                        <div class="route-icon">🚌</div>
+                        <h3>Общественный транспорт</h3>
+                        <p>Метро, автобусы, трамваи</p>
+                        <div class="route-stats">
+                            <span>⏱ ~20 км/ч</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-secondary back-btn" data-step="3">← Назад</button>
+            </section>
+
+            <!-- Шаг 5: Построение маршрута -->
+            <section id="step-5" class="step">
+                <div class="step-header">
+                    <h2>📍 Ваш маршрут</h2>
+                    <p class="step-desc">Оптимальный порядок посещения мест</p>
+                </div>
+                <div id="route-summary" class="route-summary"></div>
+                <div id="map-container" class="map-container">
+                    <div id="map"></div>
+                </div>
+                <div class="places-checklist" id="places-checklist"></div>
+                <div class="route-actions">
+                    <button class="btn btn-secondary back-btn" data-step="4">← Назад</button>
+                    <button id="build-route-btn" class="btn btn-primary">🔄 Построить маршрут</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Нижняя навигация -->
+        <nav id="bottom-nav" class="bottom-nav">
+            <button class="nav-btn active" data-step="1">
+                <span class="nav-icon">🏙️</span>
+                <span class="nav-label">Город</span>
+            </button>
+            <button class="nav-btn" data-step="2">
+                <span class="nav-icon">🚉</span>
+                <span class="nav-label">Прибытие</span>
+            </button>
+            <button class="nav-btn" data-step="3">
+                <span class="nav-icon">🏨</span>
+                <span class="nav-label">Отель</span>
+            </button>
+            <button class="nav-btn" data-step="4">
+                <span class="nav-icon">🚶</span>
+                <span class="nav-label">Тип</span>
+            </button>
+            <button class="nav-btn" data-step="5">
+                <span class="nav-icon">📍</span>
+                <span class="nav-label">Маршрут</span>
+            </button>
+        </nav>
+
+        <!-- Модальное окно деталей места -->
+        <div id="place-modal" class="modal hidden">
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <button class="modal-close">✕</button>
+                <div class="modal-body" id="modal-body"></div>
+            </div>
+        </div>
+
+        <!-- Модальное окно "О приложении" -->
+        <div id="about-modal" class="modal hidden">
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <button class="modal-close">✕</button>
+                <div class="modal-body">
+                    <h2>ℹ️ Place & Journey 2.0</h2>
+                    <p>Приложение для построения оптимальных маршрутов по интересным местам города.</p>
+                    <p>Версия: 2.0.0</p>
+                    <p>Используются бесплатные карты OpenStreetMap &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OSM contributors</a></p>
+                    <p>Данные о местах предоставлены для ознакомления.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="data/cities.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

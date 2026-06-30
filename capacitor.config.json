@@ -1,0 +1,21 @@
+{
+  "appId": "com.vaib.placeandjourney",
+  "appName": "Place & Journey",
+  "webDir": "app",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true,
+    "allowNavigation": ["*.tile.openstreetmap.org", "unpkg.com", "upload.wikimedia.org"]
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  }
+}
